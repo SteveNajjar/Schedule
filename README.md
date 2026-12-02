@@ -1,1 +1,1 @@
-A scheduler for a store or something (edit this with a description of your liking)
+An application that generates a daily schedule for a grocery store. It automatically assigns employee lunches and breaks while automatically delegating tasks such as sweeping the store, pushing in carts, and bagging customer's groceries.
