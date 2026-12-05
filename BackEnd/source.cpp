@@ -352,6 +352,21 @@ QTextTable* createTable(QTextCursor &cursor,
     return table;
 }
 
+QString formatTime(const std::string &time)
+{
+    QString qtTime = QString::fromStdString(time).trimmed();
+
+    if (qtTime.isEmpty())
+        return "N/A";
+
+    QTime convertedTime = QTime::fromString(qtTime, "H:mm");
+
+    if (!convertedTime.isValid())
+        return qtTime;
+
+    return convertedTime.toString("h:mm AP");
+}
+
 void print(const std::vector<Checker> &hold_Checker,
            const std::vector<GMC> &hold_GMC,
            const std::vector<CourtesyClerk> &hold_CC,
@@ -397,10 +412,10 @@ void print(const std::vector<Checker> &hold_Checker,
             .insertText(QString::number(checker.checkstand));
 
         checkerTable->cellAt(row, 2).firstCursorPosition()
-            .insertText(QString::fromStdString(checker.timeIn));
+            .insertText(formatTime(checker.timeIn));
 
         checkerTable->cellAt(row, 3).firstCursorPosition()
-            .insertText(QString::fromStdString(checker.timeOut));
+            .insertText(formatTime(checker.timeOut));
     }
 
 
@@ -422,10 +437,10 @@ void print(const std::vector<Checker> &hold_Checker,
             .insertText(QString::fromStdString(gmc.name));
 
         gmcTable->cellAt(row, 1).firstCursorPosition()
-            .insertText(QString::fromStdString(gmc.timeIn));
+            .insertText(formatTime(gmc.timeIn));
 
         gmcTable->cellAt(row, 2).firstCursorPosition()
-            .insertText(QString::fromStdString(gmc.timeOut));
+            .insertText(formatTime(gmc.timeOut));
     }
 
 
@@ -447,10 +462,10 @@ void print(const std::vector<Checker> &hold_Checker,
             .insertText(QString::fromStdString(cc.name));
 
         ccTable->cellAt(row, 1).firstCursorPosition()
-            .insertText(QString::fromStdString(cc.timeIn));
+            .insertText(formatTime(cc.timeIn));
 
         ccTable->cellAt(row, 2).firstCursorPosition()
-            .insertText(QString::fromStdString(cc.timeOut));
+            .insertText(formatTime(cc.timeOut));
     }
 
 
@@ -472,10 +487,10 @@ void print(const std::vector<Checker> &hold_Checker,
             .insertText(QString::fromStdString(janitor.name));
 
         janitorTable->cellAt(row, 1).firstCursorPosition()
-            .insertText(QString::fromStdString(janitor.timeIn));
+            .insertText(formatTime(janitor.timeIn));
 
         janitorTable->cellAt(row, 2).firstCursorPosition()
-            .insertText(QString::fromStdString(janitor.timeOut));
+            .insertText(formatTime(janitor.timeOut));
     }
 
 
@@ -497,17 +512,13 @@ void print(const std::vector<Checker> &hold_Checker,
             .insertText(QString::fromStdString(checker.name));
 
         breakTable->cellAt(row, 1).firstCursorPosition()
-            .insertText(QString::fromStdString(checker.breakOne));
+            .insertText(formatTime(checker.breakOne));
 
         breakTable->cellAt(row, 2).firstCursorPosition()
-            .insertText(
-                checker.lunch == " "
-                ? QString("N/A")
-                : QString::fromStdString(checker.lunch)
-            );
+            .insertText(formatTime(checker.lunch));
 
         breakTable->cellAt(row, 3).firstCursorPosition()
-            .insertText(QString::fromStdString(checker.breakTwo));
+            .insertText(formatTime(checker.breakTwo));
     }
 
 
@@ -528,9 +539,9 @@ void print(const std::vector<Checker> &hold_Checker,
         int row = i + 1;
 
         QString timeRange =
-            QString("%1:00 - %2:00")
-                .arg(hour)
-                .arg(hour + 1);
+            formatTime(std::to_string(hour % 24) + ":00") +
+            " - " +
+            formatTime(std::to_string((hour + 1) % 24) + ":00");
 
         assignmentTable->cellAt(row, 0).firstCursorPosition()
             .insertText(timeRange);

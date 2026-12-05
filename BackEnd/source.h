@@ -12,6 +12,7 @@
 #include <QTextLength>
 #include <QStringList>
 #include <QColor>
+#include <QTime>
 
 #include "Janitor.h"
 #include "Checker.h"
@@ -69,6 +70,6 @@ QTextTable* createTable(
     int employeeCount
 );
 
-
+QString formatTime(const std::string &time);
 
 #endif

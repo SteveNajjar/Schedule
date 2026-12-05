@@ -44,6 +44,7 @@ private:
     QTableWidget* checkerTable;
     QTableWidget* gmcTable;
     QTableWidget* ccTable;
+    QTableWidget* janitorTable;
 
     QTextBrowser* scheduleBrowser;
 
@@ -66,6 +67,7 @@ private:
     std::vector<Checker> hold_Checker;
     std::vector<GMC> hold_GMC;
     std::vector<CourtesyClerk> hold_CC;
+    std::vector<Janitor> hold_Janitors;
 };
 
 #endif // MAINWINDOW_H

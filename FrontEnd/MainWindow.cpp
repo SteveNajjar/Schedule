@@ -23,11 +23,10 @@ MainWindow::MainWindow()
     setWindowTitle("Stater Scheduler");
     resize(1000, 800);
 
-    
     QTabWidget* tabs = new QTabWidget(this);
 
     QWidget* centralWidget = new QWidget(this);
-    setCentralWidget(tabs);  
+    setCentralWidget(tabs);
 
     QWidget* outputPage = new QWidget(this);
 
@@ -53,11 +52,13 @@ MainWindow::MainWindow()
     checkerTable = createEmployeeTable();
     gmcTable = createEmployeeTable();
     ccTable = createEmployeeTable();
+    janitorTable = createEmployeeTable(); // NEW
 
     // Create employee sections
     QGroupBox* checkerGroup = new QGroupBox("Checkers");
     QGroupBox* gmcGroup = new QGroupBox("GMCs");
     QGroupBox* ccGroup = new QGroupBox("Courtesy Clerks");
+    QGroupBox* janitorGroup = new QGroupBox("Janitors"); // NEW
 
     QVBoxLayout* checkerLayout =
         new QVBoxLayout(checkerGroup);
@@ -68,6 +69,10 @@ MainWindow::MainWindow()
     QVBoxLayout* ccLayout =
         new QVBoxLayout(ccGroup);
 
+    // NEW
+    QVBoxLayout* janitorLayout =
+        new QVBoxLayout(janitorGroup);
+
     // Create add employee buttons
     QPushButton* addChecker =
         new QPushButton("+ Add Employee");
@@ -76,6 +81,10 @@ MainWindow::MainWindow()
         new QPushButton("+ Add Employee");
 
     QPushButton* addCC =
+        new QPushButton("+ Add Employee");
+
+    // NEW
+    QPushButton* addJanitor =
         new QPushButton("+ Add Employee");
 
     // Add widgets to Checker section
@@ -89,6 +98,10 @@ MainWindow::MainWindow()
     // Add widgets to Courtesy Clerk section
     ccLayout->addWidget(ccTable);
     ccLayout->addWidget(addCC);
+
+    // Add widgets to Janitor section (NEW)
+    janitorLayout->addWidget(janitorTable);
+    janitorLayout->addWidget(addJanitor);
 
     // Connect add employee buttons
     connect(addChecker, &QPushButton::clicked,
@@ -109,10 +122,18 @@ MainWindow::MainWindow()
         addEmployeeRow(ccTable);
     });
 
+    // NEW
+    connect(addJanitor, &QPushButton::clicked,
+        this, [this]()
+    {
+        addEmployeeRow(janitorTable);
+    });
+
     // Add employee sections to main window
     mainLayout->addWidget(checkerGroup);
     mainLayout->addWidget(gmcGroup);
     mainLayout->addWidget(ccGroup);
+    mainLayout->addWidget(janitorGroup); // NEW
 
     // Create submit button
     QPushButton* submitButton =
@@ -127,7 +148,7 @@ MainWindow::MainWindow()
         this, &MainWindow::submitEmployees);
 
     connect(downloadButton, &QPushButton::clicked,
-	this, &MainWindow::downloadPDF);
+        this, &MainWindow::downloadPDF);
 
 
     setStyleSheet(R"(
@@ -198,7 +219,6 @@ MainWindow::MainWindow()
 
     )");
 }
-
 
 QTableWidget* MainWindow::createEmployeeTable()
 {
