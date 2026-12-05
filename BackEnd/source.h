@@ -3,6 +3,15 @@
 
 #include <string>
 #include <vector>
+#include <QTextDocument>
+#include <QTextDocument>
+#include <QTextCursor>
+#include <QTextTable>
+#include <QTextTableFormat>
+#include <QTextCharFormat>
+#include <QTextLength>
+#include <QStringList>
+#include <QColor>
 
 #include "Janitor.h"
 #include "Checker.h"
@@ -42,7 +51,8 @@ void print(
     const std::vector<GMC>& hold_GMC,
     const std::vector<CourtesyClerk>& hold_CC,
     const std::vector<Janitor>& hold_Janitors,
-    const std::vector<assignments>& hold_assignments
+    const std::vector<assignments>& hold_assignments,
+    QTextDocument* finalSchedule
 );
 
 void fillAssignments(
@@ -51,6 +61,14 @@ void fillAssignments(
     const std::vector<CourtesyClerk>& hold_CC,
     const std::vector<Janitor>& hold_Janitors
 );
+
+QTextTable* createTable(
+    QTextCursor &cursor,
+    const QString &title,
+    const QStringList &headers,
+    int employeeCount
+);
+
 
 
 #endif

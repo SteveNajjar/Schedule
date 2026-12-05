@@ -6,6 +6,8 @@
 #include <string>
 #include <iostream>
 #include <algorithm>
+#include <QPdfWriter>
+#include <QTextCursor>
 
 
 
@@ -294,63 +296,255 @@ void fillAssignments(std::vector<assignments> &hold_assignments,
 	}
 }
 
-void print(const std::vector<Checker> &hold_Checker,
-		   const std::vector<GMC> &hold_GMC,
-		   const std::vector<CourtesyClerk> &hold_CC,
-		   const std::vector<Janitor> &hold_Janitors,
-		   const std::vector<assignments> &hold_assignments)
+QTextTable* createTable(QTextCursor &cursor,
+                        const QString &title,
+			const QStringList &headers,
+			int employeeCount)
 {
-	std::cout << "****************************************************" << std::endl;
-	std::cout << "****************** Checkers ************************" << std:: endl;
-	for(auto checker : hold_Checker)
-	{
-		std::cout << "Name: " << checker.name << " " << "Checkstand " << checker.checkstand <<
-		" Time in: " << checker.timeIn << " " << "Break One: " << checker.breakOne;
+    cursor.movePosition(QTextCursor::End);
 
-		if(checker.lunch != " ")
-		std::cout << "Lunch: " << checker.lunch;
+    // Format section title
+    QTextCharFormat titleFormat;
+    titleFormat.setFontPointSize(14);
+    titleFormat.setFontWeight(QFont::Bold);
 
-		std::cout << " Break Two: " << checker.breakTwo << " Time out: " << checker.timeOut << std::endl;
-	}
+    cursor.insertBlock();
+    cursor.insertText(title, titleFormat);
+    cursor.insertBlock();
 
+    // Format table
+    QTextTableFormat tableFormat;
+    tableFormat.setBorder(1);
+    tableFormat.setCellPadding(6);
+    tableFormat.setCellSpacing(0);
+    tableFormat.setBorderBrush(QColor("#808080"));
+    tableFormat.setWidth(
+	QTextLength(QTextLength::PercentageLength, 100)
+    );
 
-	std::cout << "****************************************************" << std::endl;
-	std::cout << "****************** GMC ************************" << std:: endl;
-	for(auto gmc : hold_GMC)
-	{
-		std::cout << "Name: " << gmc.name << std::endl;
-		std::cout << "Time in: " << gmc.timeIn << std::endl;
-		std::cout << "Time out: " << gmc.timeOut << std::endl;
-	}
+    tableFormat.setHeaderRowCount(1);
 
+    // Additional row for column headers
+    QTextTable* table = cursor.insertTable(
+	employeeCount + 1,
+	headers.size(),
+	tableFormat
+    );
 
-	std::cout << "****************************************************" << std::endl;
-	std::cout << "****************** Courtesy Clerk ************************" << std:: endl;
-	for(auto cc : hold_CC)
-	{
-		std::cout << "Name: " << cc.name << std::endl;
-		std::cout << "Time in: " << cc.timeIn << std::endl;
-		std::cout << "Time out: " << cc.timeOut << std::endl;
-	}
+    // Populate header row
+    for (int col = 0; col < headers.size(); col++)
+    {
+	QTextTableCell cell = table->cellAt(0, col);
 
-	std::cout << "****************************************************" << std::endl;
-	std::cout << "****************** Janitors ************************" << std::endl;
-	for (const auto &janitor : hold_Janitors)
-	{
-		std::cout << "Name: " << janitor.name << " Time in: " << janitor.timeIn
-		          << " Time out: " << janitor.timeOut << std::endl;
-	}
+	QTextCharFormat headerFormat;
+	headerFormat.setBackground(QColor("#34495e"));
+	headerFormat.setForeground(QColor("#ffffff"));
+	headerFormat.setFontWeight(QFont::Bold);
 
-	std::cout << "****************************************************" << std::endl;
-	std::cout << "****************** Assignments *********************" << std::endl;
-	for (std::size_t i = 0; i < hold_assignments.size(); ++i)
-	{
-		const int hour = 6 + static_cast<int>(i);
-		std::cout << hour << ":00-" << hour + 1 << ":00"
-		          << " | Carts: " << hold_assignments[i].carts
-		          << " | Sweeps: " << hold_assignments[i].sweeps
-		          << " | Go-backs: " << hold_assignments[i].goBacks
-		          << " | Bagging: " << hold_assignments[i].bagging << std::endl;
-	}
+	cell.setFormat(headerFormat);
+
+	cell.firstCursorPosition().insertText(
+	    headers[col],
+	    headerFormat
+	);
+    }
+
+    return table;
 }
 
+void print(const std::vector<Checker> &hold_Checker,
+           const std::vector<GMC> &hold_GMC,
+           const std::vector<CourtesyClerk> &hold_CC,
+           const std::vector<Janitor> &hold_Janitors,
+           const std::vector<assignments> &hold_assignments,
+           QTextDocument* finalSchedule)
+{
+    if (!finalSchedule)
+        return;
+
+    finalSchedule->clear();
+
+    QTextCursor cursor(finalSchedule);
+
+    // DOCUMENT TITLE
+
+    QTextCharFormat titleFormat;
+    titleFormat.setFontPointSize(20);
+    titleFormat.setFontWeight(QFont::Bold);
+
+    cursor.insertText("Daily Employee Schedule", titleFormat);
+    cursor.insertBlock();
+
+
+    // CHECKERS
+
+    QTextTable* checkerTable = createTable(
+        cursor,
+        "Checkers",
+        {"Name", "Checkstand", "Time In", "Time Out"},
+        hold_Checker.size()
+    );
+
+    for (int i = 0; i < hold_Checker.size(); i++)
+    {
+        const auto &checker = hold_Checker[i];
+        int row = i + 1;
+
+        checkerTable->cellAt(row, 0).firstCursorPosition()
+            .insertText(QString::fromStdString(checker.name));
+
+        checkerTable->cellAt(row, 1).firstCursorPosition()
+            .insertText(QString::number(checker.checkstand));
+
+        checkerTable->cellAt(row, 2).firstCursorPosition()
+            .insertText(QString::fromStdString(checker.timeIn));
+
+        checkerTable->cellAt(row, 3).firstCursorPosition()
+            .insertText(QString::fromStdString(checker.timeOut));
+    }
+
+
+    // GMC
+
+    QTextTable* gmcTable = createTable(
+        cursor,
+        "GMC",
+        {"Name", "Time In", "Time Out"},
+        hold_GMC.size()
+    );
+
+    for (int i = 0; i < hold_GMC.size(); i++)
+    {
+        const auto &gmc = hold_GMC[i];
+        int row = i + 1;
+
+        gmcTable->cellAt(row, 0).firstCursorPosition()
+            .insertText(QString::fromStdString(gmc.name));
+
+        gmcTable->cellAt(row, 1).firstCursorPosition()
+            .insertText(QString::fromStdString(gmc.timeIn));
+
+        gmcTable->cellAt(row, 2).firstCursorPosition()
+            .insertText(QString::fromStdString(gmc.timeOut));
+    }
+
+
+    // COURTESY CLERKS
+
+    QTextTable* ccTable = createTable(
+        cursor,
+        "Courtesy Clerks",
+        {"Name", "Time In", "Time Out"},
+        hold_CC.size()
+    );
+
+    for (int i = 0; i < hold_CC.size(); i++)
+    {
+        const auto &cc = hold_CC[i];
+        int row = i + 1;
+
+        ccTable->cellAt(row, 0).firstCursorPosition()
+            .insertText(QString::fromStdString(cc.name));
+
+        ccTable->cellAt(row, 1).firstCursorPosition()
+            .insertText(QString::fromStdString(cc.timeIn));
+
+        ccTable->cellAt(row, 2).firstCursorPosition()
+            .insertText(QString::fromStdString(cc.timeOut));
+    }
+
+
+    // JANITORS
+
+    QTextTable* janitorTable = createTable(
+        cursor,
+        "Janitors",
+        {"Name", "Time In", "Time Out"},
+        hold_Janitors.size()
+    );
+
+    for (int i = 0; i < hold_Janitors.size(); i++)
+    {
+        const auto &janitor = hold_Janitors[i];
+        int row = i + 1;
+
+        janitorTable->cellAt(row, 0).firstCursorPosition()
+            .insertText(QString::fromStdString(janitor.name));
+
+        janitorTable->cellAt(row, 1).firstCursorPosition()
+            .insertText(QString::fromStdString(janitor.timeIn));
+
+        janitorTable->cellAt(row, 2).firstCursorPosition()
+            .insertText(QString::fromStdString(janitor.timeOut));
+    }
+
+
+    // CHECKER BREAKS
+
+    QTextTable* breakTable = createTable(
+        cursor,
+        "Checker Break Schedule",
+        {"Name", "Break One", "Lunch", "Break Two"},
+        hold_Checker.size()
+    );
+
+    for (int i = 0; i < hold_Checker.size(); i++)
+    {
+        const auto &checker = hold_Checker[i];
+        int row = i + 1;
+
+        breakTable->cellAt(row, 0).firstCursorPosition()
+            .insertText(QString::fromStdString(checker.name));
+
+        breakTable->cellAt(row, 1).firstCursorPosition()
+            .insertText(QString::fromStdString(checker.breakOne));
+
+        breakTable->cellAt(row, 2).firstCursorPosition()
+            .insertText(
+                checker.lunch == " "
+                ? QString("N/A")
+                : QString::fromStdString(checker.lunch)
+            );
+
+        breakTable->cellAt(row, 3).firstCursorPosition()
+            .insertText(QString::fromStdString(checker.breakTwo));
+    }
+
+
+    // HOURLY ASSIGNMENTS
+
+    QTextTable* assignmentTable = createTable(
+        cursor,
+        "Hourly Assignments",
+        {"Hour", "Carts", "Sweeps", "Go-backs", "Bagging"},
+        hold_assignments.size()
+    );
+
+    for (int i = 0; i < hold_assignments.size(); i++)
+    {
+        const auto &assignment = hold_assignments[i];
+
+        int hour = 6 + i;
+        int row = i + 1;
+
+        QString timeRange =
+            QString("%1:00 - %2:00")
+                .arg(hour)
+                .arg(hour + 1);
+
+        assignmentTable->cellAt(row, 0).firstCursorPosition()
+            .insertText(timeRange);
+
+        assignmentTable->cellAt(row, 1).firstCursorPosition()
+            .insertText(QString::fromStdString(assignment.carts));
+
+        assignmentTable->cellAt(row, 2).firstCursorPosition()
+            .insertText(QString::fromStdString(assignment.sweeps));
+
+        assignmentTable->cellAt(row, 3).firstCursorPosition()
+            .insertText(QString::fromStdString(assignment.goBacks));
+
+        assignmentTable->cellAt(row, 4).firstCursorPosition()
+            .insertText(QString::fromStdString(assignment.bagging));
+    }
+}

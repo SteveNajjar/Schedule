@@ -15,6 +15,7 @@
 #include <QTabWidget>
 #include <QWidget>
 #include <QPdfWriter>
+#include <QTextDocument>
 #include <iostream>
 
 MainWindow::MainWindow()
@@ -22,6 +23,7 @@ MainWindow::MainWindow()
     setWindowTitle("Stater Scheduler");
     resize(1000, 800);
 
+    
     QTabWidget* tabs = new QTabWidget(this);
 
     QWidget* centralWidget = new QWidget(this);
@@ -31,6 +33,15 @@ MainWindow::MainWindow()
 
     tabs->addTab(centralWidget, "Create Schedule");
     tabs->addTab(outputPage, "View Schedule");
+
+    scheduleBrowser = new QTextBrowser(outputPage);
+
+    QVBoxLayout* outputLayout = new QVBoxLayout(outputPage);
+
+    outputLayout->addWidget(scheduleBrowser);
+
+    QPushButton* downloadButton = new QPushButton("Download PDF", outputPage);
+    downloadButton->setGeometry(425, 720, 150, 40);
 
     QVBoxLayout* mainLayout =
         new QVBoxLayout(centralWidget);
@@ -114,6 +125,9 @@ MainWindow::MainWindow()
 
     connect(submitButton, &QPushButton::clicked,
         this, &MainWindow::submitEmployees);
+
+    connect(downloadButton, &QPushButton::clicked,
+	this, &MainWindow::downloadPDF);
 
 
     setStyleSheet(R"(
@@ -422,6 +436,10 @@ void MainWindow::submitEmployees()
         hold_CC,
         hold_Janitors
     );
+    
+    QTextDocument* finalSchedule = scheduleBrowser->document();
+
+    finalSchedule->clear();
 
     // Print generated schedule
     print(
@@ -429,7 +447,8 @@ void MainWindow::submitEmployees()
         hold_GMC,
         hold_CC,
         hold_Janitors,
-        hold_assignments
+        hold_assignments,
+	finalSchedule
     );
 
     // Display confirmation
@@ -444,5 +463,22 @@ void MainWindow::submitEmployees()
         .arg(hold_Checker.size())
         .arg(hold_GMC.size())
         .arg(hold_CC.size())
+    );
+}
+
+void MainWindow::downloadPDF()
+{
+    {
+        QPdfWriter outputPdf("Schedule.pdf");
+
+        QTextDocument* document = scheduleBrowser->document();
+
+        document->print(&outputPdf);
+    }
+
+    QMessageBox::information(
+        this,
+        "Download Complete",
+        "PDF saved as Schedule.pdf"
     );
 }

@@ -5,6 +5,7 @@
 #include <QComboBox>
 #include <QStringList>
 #include <QTableWidget>
+#include <QTextBrowser>
 #include "source.h"
 #include <vector>
 
@@ -44,11 +45,15 @@ private:
     QTableWidget* gmcTable;
     QTableWidget* ccTable;
 
+    QTextBrowser* scheduleBrowser;
+
     QTableWidget* createEmployeeTable();
 
     void addEmployeeRow(QTableWidget* table);
 
     void submitEmployees();
+
+    void downloadPDF();
 
     bool readEmployeeTable(
         QTableWidget* table,
