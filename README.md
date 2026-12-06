@@ -96,17 +96,6 @@ This separation allows the scheduling algorithms and graphical interface to be d
 
 ### Sample Output
 ![Sample Output](Photos/SampleOutput.png)
-<!-- Add screenshots of the application here. -->
-
-<!--
-### Employee Input Interface
-
-![Employee Input Interface](screenshots/input.png)
-
-### Generated Schedule
-
-![Generated Schedule](screenshots/schedule.png)
--->
 
 ## Future Improvements
 
