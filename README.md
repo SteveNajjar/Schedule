@@ -91,7 +91,10 @@ This separation allows the scheduling algorithms and graphical interface to be d
 
 ## Screenshots
 
+### Input Interface
 ![Input Interface](Photos/EmployeeInput.png)
+
+### Sample Output
 ![Sample Output](Photos/SampleOutput.png)
 <!-- Add screenshots of the application here. -->
 
